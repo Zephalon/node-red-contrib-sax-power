@@ -1,0 +1,126 @@
+[
+  {
+    "id": "5a0000000000c000",
+    "type": "tab",
+    "label": "SAX Power mit Energie-Karte",
+    "disabled": false,
+    "info": "Braucht @flowfuse/node-red-dashboard und node-red-dashboard-2-energy-flow. In der Node SAX Power den Speicher eintragen, dann Deploy."
+  },
+  {
+    "id": "5a0000000000b001",
+    "type": "sax-power-battery",
+    "name": "",
+    "host": "",
+    "port": 502,
+    "extended": false,
+    "interval": 60
+  },
+  {
+    "id": "5a0000000000c0aa",
+    "type": "sax-power",
+    "z": "5a0000000000c000",
+    "name": "",
+    "battery": "5a0000000000b001",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "5a0000000000c001"
+      ]
+    ]
+  },
+  {
+    "id": "5a0000000000c001",
+    "type": "ui-energy-flow",
+    "z": "5a0000000000c000",
+    "name": "",
+    "group": "5a0000000000c002",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "capacity": "",
+    "fullPower": 5000,
+    "maxAge": 5,
+    "x": 370,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "5a0000000000c002",
+    "type": "ui-group",
+    "name": "Energie jetzt",
+    "page": "5a0000000000c003",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "5a0000000000c003",
+    "type": "ui-page",
+    "name": "Energie",
+    "ui": "5a0000000000c004",
+    "path": "/energie",
+    "icon": "flash",
+    "layout": "grid",
+    "theme": "5a0000000000c005",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": 0,
+        "cols": 6
+      },
+      {
+        "name": "Tablet",
+        "px": 600,
+        "cols": 12
+      },
+      {
+        "name": "Desktop",
+        "px": 1000,
+        "cols": 18
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "5a0000000000c004",
+    "type": "ui-base",
+    "name": "Dashboard",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "5a0000000000c005",
+    "type": "ui-theme",
+    "name": "Default",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0094ce",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  }
+]

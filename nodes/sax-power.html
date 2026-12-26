@@ -1,0 +1,117 @@
+<script type="text/javascript">
+  (function () {
+    const isNumber = (minimum) => (value) => value === '' || +value >= minimum
+
+    RED.nodes.registerType('sax-power-battery', {
+      category: 'config',
+      defaults: {
+        name: { value: '' },
+        host: { value: '' },
+        port: { value: 502, validate: isNumber(1) },
+        extended: { value: false },
+        interval: { value: 60, validate: isNumber(10) },
+      },
+      credentials: { email: { type: 'text' }, password: { type: 'password' }, serial: { type: 'text' } },
+      label: function () { return this.name || this.host || 'SAX-Speicher' },
+    })
+
+    RED.nodes.registerType('sax-power', {
+      category: 'input',
+      color: '#b8dcc0',
+      defaults: {
+        name: { value: '' },
+        battery: { type: 'sax-power-battery', required: true },
+      },
+      inputs: 1,
+      outputs: 1,
+      icon: 'font-awesome/fa-battery-three-quarters',
+      paletteLabel: 'SAX Power',
+      label: function () { return this.name || 'SAX Power' },
+      labelStyle: function () { return this.name ? 'node_label_italic' : '' },
+    })
+  })()
+</script>
+
+<script type="text/html" data-template-name="sax-power-battery">
+  <style>
+    .sax-power-form input.sax-power-short { width: 90px; }
+    .sax-power-form .form-tips { margin: 0 0 14px; }
+  </style>
+  <div class="sax-power-form">
+    <div class="form-row">
+      <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+      <input type="text" id="node-config-input-name">
+    </div>
+    <h4>Im Heimnetz (Modbus)</h4>
+    <div class="form-row">
+      <label for="node-config-input-host"><i class="fa fa-globe"></i> IP-Adresse</label>
+      <input type="text" id="node-config-input-host" placeholder="steht auf dem Display des Speichers">
+    </div>
+    <div class="form-row">
+      <label for="node-config-input-port">Port</label>
+      <input type="number" id="node-config-input-port" class="sax-power-short" min="1">
+    </div>
+    <div class="form-row">
+      <label for="node-config-input-extended">Erweitert</label>
+      <input type="checkbox" id="node-config-input-extended" style="width: auto; margin: 0 6px 0 0">
+      <span>mehr Werte, erst ab Firmware Master V61 / Gateway V54</span>
+    </div>
+    <h4>Webportal (optional)</h4>
+    <div class="form-tips">Ergänzt, was Modbus nicht liefert: Solarleistung, Ladezyklen und Fehler. Die Schnittstelle ist inoffiziell.</div>
+    <div class="form-row">
+      <label for="node-config-input-email"><i class="fa fa-user"></i> E-Mail</label>
+      <input type="text" id="node-config-input-email" autocomplete="off">
+    </div>
+    <div class="form-row">
+      <label for="node-config-input-password"><i class="fa fa-lock"></i> Passwort</label>
+      <input type="password" id="node-config-input-password" autocomplete="new-password">
+    </div>
+    <div class="form-row">
+      <label for="node-config-input-serial">Seriennummer</label>
+      <input type="text" id="node-config-input-serial" placeholder="nur bei mehreren Speichern nötig">
+    </div>
+    <h4>Messung</h4>
+    <div class="form-row">
+      <label for="node-config-input-interval"><i class="fa fa-clock-o"></i> Alle</label>
+      <input type="number" id="node-config-input-interval" class="sax-power-short" min="10"> Sekunden
+    </div>
+  </div>
+</script>
+
+<script type="text/html" data-template-name="sax-power">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name">
+  </div>
+  <div class="form-row">
+    <label for="node-input-battery"><i class="fa fa-battery-three-quarters"></i> Speicher</label>
+    <input type="text" id="node-input-battery">
+  </div>
+</script>
+
+<script type="text/html" data-help-name="sax-power">
+  <p>Liest einen Speicher von SAX Power und sendet die Werte im eingestellten Abstand. Die Node liest nur und verstellt nichts.</p>
+  <h3>Eingang</h3>
+  <p>Jede Nachricht liefert sofort die letzten Werte noch einmal, ohne den Speicher neu abzufragen.</p>
+  <h3>Ausgang</h3>
+  <p><code>msg.payload</code> ist ein Objekt. Leistungen in W, positiv = Fluss ins Haus.</p>
+  <dl class="message-properties">
+    <dt>soc <span class="property-type">number</span></dt><dd>Ladezustand in %</dd>
+    <dt>battery <span class="property-type">number</span></dt><dd>positiv: entlädt, negativ: lädt</dd>
+    <dt>grid <span class="property-type">number</span></dt><dd>positiv: Bezug, negativ: Einspeisung</dd>
+    <dt>solar <span class="property-type">number | null</span></dt><dd>Erzeugung, <code>null</code> = unbekannt</dd>
+    <dt>house <span class="property-type">number | null</span></dt><dd>Verbrauch, Summe der drei Leistungen</dd>
+    <dt>status <span class="property-type">string</span></dt><dd>Aus, Ein, Verbunden oder Standby, als Zahl in <code>statusCode</code></dd>
+    <dt>errors <span class="property-type">array</span></dt><dd>Fehlertexte, leer = alles in Ordnung</dd>
+    <dt>cycles <span class="property-type">number</span></dt><dd>Ladezyklen, nur aus dem Portal</dd>
+    <dt>updated <span class="property-type">string</span></dt><dd>Zeit der Messung (ISO 8601)</dd>
+    <dt>sources <span class="property-type">object</span></dt><dd>Herkunft der Messwerte: <code>Modbus</code> oder <code>Portal</code></dd>
+  </dl>
+  <p>Mit der Einstellung „Erweitert“ kommen unter anderem Temperatur, Phasen und Netzfrequenz dazu.</p>
+  <p>Antwortet der Speicher nicht und fehlt auch das Portal, sendet die Node nichts und meldet einmal einen Fehler, den eine Catch-Node abfangen kann.</p>
+</script>
+
+<script type="text/html" data-help-name="sax-power-battery">
+  <p>Ein Speicher von SAX Power. Alle Nodes, die ihn nutzen, teilen sich eine Verbindung.</p>
+  <p>Zugangsdaten und Seriennummer speichert Node-RED verschlüsselt, sie sind nicht Teil eines Exports.</p>
+</script>

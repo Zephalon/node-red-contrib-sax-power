@@ -1,0 +1,45 @@
+[
+  {
+    "id": "5a0000000000a000",
+    "type": "tab",
+    "label": "SAX Power",
+    "disabled": false,
+    "info": "In der Node SAX Power den Speicher eintragen, dann Deploy."
+  },
+  {
+    "id": "5a0000000000b001",
+    "type": "sax-power-battery",
+    "name": "",
+    "host": "",
+    "port": 502,
+    "extended": false,
+    "interval": 60
+  },
+  {
+    "id": "5a0000000000a001",
+    "type": "sax-power",
+    "z": "5a0000000000a000",
+    "name": "",
+    "battery": "5a0000000000b001",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "5a0000000000a002"
+      ]
+    ]
+  },
+  {
+    "id": "5a0000000000a002",
+    "type": "debug",
+    "z": "5a0000000000a000",
+    "name": "Werte",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 350,
+    "y": 100,
+    "wires": []
+  }
+]
