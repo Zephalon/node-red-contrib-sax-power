@@ -2,6 +2,8 @@
 
 Liest Batteriespeicher von SAX Power: Ladezustand, Akku-, Netz- und Solarleistung, Hausverbrauch, Ladezyklen und Fehler.
 
+![Node „SAX Power“ in Node-RED, daneben die Messwerte mit ihrer Herkunft](docs/editor.png)
+
 - **Modbus zuerst:** Die Werte kommen direkt aus dem Heimnetz. Das Webportal ergänzt auf Wunsch, was dort fehlt.
 - **Liest nur:** Die Node verstellt nichts am Speicher und nichts im Portal.
 - **Schont den Speicher:** Alle Nodes teilen sich eine einzige, dauerhafte Verbindung.
