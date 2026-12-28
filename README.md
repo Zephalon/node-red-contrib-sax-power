@@ -5,6 +5,7 @@ Liest Batteriespeicher von SAX Power: Ladezustand, Akku-, Netz- und Solarleistun
 ![Node „SAX Power“ in Node-RED, daneben die Messwerte mit ihrer Herkunft](docs/editor.png)
 
 - **Modbus zuerst:** Die Werte kommen direkt aus dem Heimnetz. Das Webportal ergänzt auf Wunsch, was dort fehlt.
+- **Leistungen aus einem Guss:** Solar, Akku und Netz stammen immer aus derselben Quelle, damit der Hausverbrauch stimmt.
 - **Liest nur:** Die Node verstellt nichts am Speicher und nichts im Portal.
 - **Schont den Speicher:** Alle Nodes teilen sich eine einzige, dauerhafte Verbindung.
 - **Sagt, woher ein Wert kommt** und wann er gemessen wurde.
@@ -42,8 +43,8 @@ Zugangsdaten und Seriennummer speichert Node-RED verschlüsselt, sie sind nicht 
 | Wert | Bedeutung | Modbus | Portal |
 | --- | --- | --- | --- |
 | `soc` | Ladezustand in % | ja | ja |
-| `battery` | positiv: entlädt, negativ: lädt | ja | ja |
-| `grid` | positiv: Bezug, negativ: Einspeisung | ja | ja |
+| `battery` | positiv: entlädt, negativ: lädt | ja | ja, Vorrang ohne `solar` per Modbus |
+| `grid` | positiv: Bezug, negativ: Einspeisung | ja | ja, Vorrang ohne `solar` per Modbus |
 | `status`, `statusCode` | Aus (1), Ein (2), Verbunden (3), Standby (4) | ja | ja |
 | `solar` | Erzeugung | erweitert, mit Smartmeter ADW200 | ja |
 | `errors` | Liste der Fehler, leer = alles in Ordnung | erweitert | ja |
@@ -53,6 +54,7 @@ Zugangsdaten und Seriennummer speichert Node-RED verschlüsselt, sie sind nicht 
 | `updated` | Zeit der Messung. Vom Portal: letzte Meldung des Speichers (auch in `portalUpdated`) | | |
 | `sources` | Herkunft von `soc`, `solar`, `battery`, `grid`, `temperature` und `cycles`: `Modbus` oder `Portal` | | |
 
+- **`solar`, `battery` und `grid` kommen nie gemischt.** Das Portal hinkt Modbus hinterher, bei wechselnder Sonne wäre `house` sonst um Tausende Watt falsch. Liefert Modbus kein `solar`, stammen alle drei aus der letzten Meldung ans Portal (`portalUpdated`), `updated` bleibt die Zeit der Modbus-Messung. Ist diese Meldung unvollständig oder älter als 5 Minuten, kommen `battery` und `grid` per Modbus, `solar` und `house` sind `null`.
 - `solar`, `battery`, `grid` und `house` sind `null`, solange sie unbekannt sind.
 - Eine Nachricht am Eingang liefert die letzten Werte noch einmal, ohne neue Abfrage.
 - Antwortet niemand, sendet die Node nichts und meldet den Ausfall einmal an *Catch*-Nodes.

@@ -17,12 +17,24 @@ const create = (options = {}) => {
 }
 const LOCAL = { email: '', password: '' }
 
-test('Modbus wins, the portal fills the gaps', async () => {
+test('Modbus wins, but without solar all three powers come from the portal', async () => {
   const { payload, problems } = await create().read()
-  assert.deepEqual([payload.soc, payload.battery, payload.grid, payload.status, payload.statusCode], [57, -1500, -850, 'Verbunden', 3])
-  assert.deepEqual([payload.solar, payload.cycles, payload.house], [3000, 188, 3000 - 1500 - 850])
-  assert.deepEqual(payload.sources, { soc: 'Modbus', battery: 'Modbus', grid: 'Modbus', solar: 'Portal', cycles: 'Portal' })
+  assert.deepEqual([payload.soc, payload.status, payload.statusCode, payload.cycles], [57, 'Verbunden', 3, 188])
+  assert.deepEqual([payload.solar, payload.battery, payload.grid, payload.house], [3000, -1400, -900, 700])
+  assert.deepEqual(payload.sources, { soc: 'Modbus', battery: 'Portal', grid: 'Portal', solar: 'Portal', cycles: 'Portal' })
   assert.deepEqual([problems, payload.errors], [{}, []])
+})
+
+test('old or incomplete report of the portal: Modbus only, solar and house unknown', async () => {
+  const check = async () => {
+    const { payload } = await create().read()
+    assert.deepEqual([payload.solar, payload.battery, payload.grid, payload.house, payload.cycles], [null, -1500, -850, null, 188])
+    assert.deepEqual(payload.sources, { soc: 'Modbus', battery: 'Modbus', grid: 'Modbus', cycles: 'Portal' })
+  }
+  portal.device.last_online_from = 400
+  await check()
+  Object.assign(portal.device, { last_online_from: 20, grid_power: null })
+  await check()
 })
 
 test('without login: only Modbus, unknown values are null', async () => {
@@ -98,10 +110,11 @@ test('extended values: scales, signs, errors', async () => {
   const reader = create({ extended: true })
   const { payload } = await reader.read()
   assert.deepEqual([payload.solar, payload.temperature, payload.gridFrequency, payload.gridL1, payload.cellVoltage, payload.firmware], [3120, 23, 49.99, -1200, 3312, 'Master 61, Gateway 54'])
-  assert.deepEqual([payload.sources.solar, payload.errors, payload.soc], ['Modbus', [], 57])
+  assert.deepEqual([payload.battery, payload.grid, payload.house], [-1500, -850, 3120 - 1500 - 850])
+  assert.deepEqual([payload.sources, payload.errors, payload.soc], [{ soc: 'Modbus', solar: 'Modbus', battery: 'Modbus', grid: 'Modbus', temperature: 'Modbus', cycles: 'Portal' }, [], 57])
   Object.assign(battery.sunspec, { 44: 10, 108: 3, 45: 65535 })
   const next = (await reader.read()).payload
-  assert.deepEqual([next.errors, next.solar, next.sources.solar], [['Netzspannung zu hoch', 'Übertemperatur'], 3000, 'Portal'])
+  assert.deepEqual([next.errors, next.solar, next.battery, next.sources.battery], [['Netzspannung zu hoch', 'Übertemperatur'], 3000, -1400, 'Portal'])
 })
 
 test('extended on old firmware: asked once, then a pause', async () => {

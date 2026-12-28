@@ -57,7 +57,7 @@
       <span>mehr Werte, erst ab Firmware Master V61 / Gateway V54</span>
     </div>
     <h4>Webportal (optional)</h4>
-    <div class="form-tips">Ergänzt, was Modbus nicht liefert: Solarleistung, Ladezyklen und Fehler. Die Schnittstelle ist inoffiziell.</div>
+    <div class="form-tips">Ergänzt, was Modbus nicht liefert: Solarleistung, Ladezyklen und Fehler. Akku- und Netzleistung kommen dann ebenfalls von hier, damit sie zur Solarleistung passen. Die Schnittstelle ist inoffiziell.</div>
     <div class="form-row">
       <label for="node-config-input-email"><i class="fa fa-user"></i> E-Mail</label>
       <input type="text" id="node-config-input-email" autocomplete="off">
@@ -107,6 +107,7 @@
     <dt>updated <span class="property-type">string</span></dt><dd>Zeit der Messung (ISO 8601)</dd>
     <dt>sources <span class="property-type">object</span></dt><dd>Herkunft der Messwerte: <code>Modbus</code> oder <code>Portal</code></dd>
   </dl>
+  <p>Solar, Akku und Netz stammen immer aus derselben Quelle. Liefert Modbus keine Solarleistung, kommen alle drei aus dem Portal, sofern dessen letzte Meldung höchstens 5 Minuten alt ist.</p>
   <p>Mit der Einstellung „Erweitert“ kommen unter anderem Temperatur, Phasen und Netzfrequenz dazu.</p>
   <p>Antwortet der Speicher nicht und fehlt auch das Portal, sendet die Node nichts und meldet einmal einen Fehler, den eine Catch-Node abfangen kann.</p>
 </script>
