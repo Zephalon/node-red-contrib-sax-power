@@ -1,80 +1,82 @@
-# SAX Power für Node-RED
+# SAX Power for Node-RED
 
-Liest Batteriespeicher von SAX Power: Ladezustand, Akku-, Netz- und Solarleistung, Hausverbrauch, Ladezyklen und Fehler.
+Reads battery storage systems from SAX Power: state of charge, battery, grid and solar power, house consumption, charge cycles and errors.
 
-![Node „SAX Power“ in Node-RED, daneben die Messwerte mit ihrer Herkunft](docs/editor.png)
+![The SAX Power node in Node-RED, next to it the readings with their sources](https://raw.githubusercontent.com/Zephalon/node-red-contrib-sax-power/main/docs/editor.png)
 
-- **Modbus zuerst:** Die Werte kommen direkt aus dem Heimnetz. Das Webportal ergänzt auf Wunsch, was dort fehlt.
-- **Leistungen aus einem Guss:** Solar, Akku und Netz stammen immer aus derselben Quelle, damit der Hausverbrauch stimmt.
-- **Liest nur:** Die Node verstellt nichts am Speicher und nichts im Portal.
-- **Schont den Speicher:** Alle Nodes teilen sich eine einzige, dauerhafte Verbindung.
-- **Sagt, woher ein Wert kommt** und wann er gemessen wurde.
+- **Modbus first:** The values come straight from your home network. If you like, the web portal fills in what is missing there.
+- **Powers that match:** Solar, battery and grid always come from the same source, so that the house consumption is right.
+- **Read only:** The node changes nothing on the battery and nothing in the portal.
+- **Easy on the battery:** All nodes share a single, permanent connection.
+- **Tells you where a value comes from** and when it was measured.
 
-Inoffizielles Projekt, es steht in keiner Verbindung zum Hersteller.
+Unofficial project, not affiliated with the manufacturer.
 
 ## Installation
 
-Noch nicht auf npm. In einer Kopie dieses Ordners packen:
+In Node-RED, open *Manage palette → Install*, search for `@zephalon/node-red-sax-power` and install it. Or in your Node-RED user directory (usually `~/.node-red`):
 
 ```bash
-npm pack
+npm install @zephalon/node-red-sax-power
 ```
 
-Die `.tgz` dann in Node-RED unter *Palette verwalten → Installieren → Hochladen* auswählen.
+Requires Node-RED 3 and Node.js 18.3 or later.
 
-## Einrichten
+## Setup
 
-Die Node *SAX Power* in den Flow ziehen und den Speicher anlegen:
+Drag the *SAX Power* node into a flow and add your battery. The editor labels are in German, they are given in parentheses:
 
-| Einstellung | Bedeutung |
+| Setting | Meaning |
 | --- | --- |
-| IP-Adresse, Port | Steht auf dem Display des Speichers. Am besten im Router fest vergeben. Leer lassen, wenn nur das Portal genutzt wird |
-| Erweitert | Mehr Werte per Modbus. Erst ab Firmware Master V61 / Gateway V54 einschalten, ältere Speicher antworten auf diese Abfrage nicht |
-| E-Mail, Passwort | Zugang zum Webportal, optional |
-| Seriennummer | Nur nötig, wenn mehrere Speicher im Portal stehen |
-| Alle … Sekunden | Abstand der Messungen, mindestens 10, üblich 60. Das Portal wird höchstens einmal pro Minute gefragt |
+| IP address (*IP-Adresse*), port | Shown on the display of the battery. Best given a fixed address in your router. Leave empty to use only the portal |
+| Extended (*Erweitert*) | More values over Modbus. Only switch it on from firmware Master V61 / Gateway V54, older batteries do not answer this request |
+| Email (*E-Mail*), password (*Passwort*) | Login of the web portal, optional |
+| Serial number (*Seriennummer*) | Only needed if the portal lists more than one battery |
+| Every … seconds (*Alle … Sekunden*) | Time between two readings, at least 10, usually 60. The portal is asked once a minute at most |
 
-Zugangsdaten und Seriennummer speichert Node-RED verschlüsselt, sie sind nicht Teil eines Exports.
+Node-RED stores the login and the serial number encrypted, they are not part of an export.
 
-## Werte
+## Values
 
-`msg.payload`, Leistungen in W, positiv = Fluss ins Haus:
+`msg.payload`, power in W, positive = into the house:
 
-| Wert | Bedeutung | Modbus | Portal |
+| Value | Meaning | Modbus | Portal |
 | --- | --- | --- | --- |
-| `soc` | Ladezustand in % | ja | ja |
-| `battery` | positiv: entlädt, negativ: lädt | ja | ja, Vorrang ohne `solar` per Modbus |
-| `grid` | positiv: Bezug, negativ: Einspeisung | ja | ja, Vorrang ohne `solar` per Modbus |
-| `status`, `statusCode` | Aus (1), Ein (2), Verbunden (3), Standby (4) | ja | ja |
-| `solar` | Erzeugung | erweitert, mit Smartmeter ADW200 | ja |
-| `errors` | Liste der Fehler, leer = alles in Ordnung | erweitert | ja |
-| `cycles` | Ladezyklen | nein | ja |
-| `temperature`, `gridFrequency`, `gridL1` bis `gridL3`, `capacity`, `chargeAvailable`, `dischargeAvailable`, `socMin`, `socMax`, `cellVoltage`, `firmware` | °C, Hz, W, Wh, W, W, %, %, mV | erweitert | nein |
-| `house` | Verbrauch: `solar` + `battery` + `grid` | berechnet | berechnet |
-| `updated` | Zeit der Messung. Vom Portal: letzte Meldung des Speichers (auch in `portalUpdated`) | | |
-| `sources` | Herkunft von `soc`, `solar`, `battery`, `grid`, `temperature` und `cycles`: `Modbus` oder `Portal` | | |
+| `soc` | State of charge in % | yes | yes |
+| `battery` | positive: discharging, negative: charging | yes | yes, preferred without `solar` over Modbus |
+| `grid` | positive: import, negative: export | yes | yes, preferred without `solar` over Modbus |
+| `status`, `statusCode` | `Aus` = off (1), `Ein` = on (2), `Verbunden` = connected (3), `Standby` (4) | yes | yes |
+| `solar` | Production | extended, with the ADW200 smart meter | yes |
+| `errors` | List of errors in German, empty = everything is fine | extended | yes |
+| `cycles` | Charge cycles | no | yes |
+| `temperature`, `gridFrequency`, `gridL1` to `gridL3`, `capacity`, `chargeAvailable`, `dischargeAvailable`, `socMin`, `socMax`, `cellVoltage`, `firmware` | °C, Hz, W, Wh, W, W, %, %, mV | extended | no |
+| `house` | Consumption: `solar` + `battery` + `grid` | calculated | calculated |
+| `updated` | Time of the reading. From the portal: last report of the battery (also in `portalUpdated`) | | |
+| `sources` | Source of `soc`, `solar`, `battery`, `grid`, `temperature` and `cycles`: `Modbus` or `Portal` | | |
 
-- **`solar`, `battery` und `grid` kommen nie gemischt.** Das Portal hinkt Modbus hinterher, bei wechselnder Sonne wäre `house` sonst um Tausende Watt falsch. Liefert Modbus kein `solar`, stammen alle drei aus der letzten Meldung ans Portal (`portalUpdated`), `updated` bleibt die Zeit der Modbus-Messung. Ist diese Meldung unvollständig oder älter als 5 Minuten, kommen `battery` und `grid` per Modbus, `solar` und `house` sind `null`.
-- `solar`, `battery`, `grid` und `house` sind `null`, solange sie unbekannt sind.
-- Eine Nachricht am Eingang liefert die letzten Werte noch einmal, ohne neue Abfrage.
-- Antwortet niemand, sendet die Node nichts und meldet den Ausfall einmal an *Catch*-Nodes.
-- Die Werte passen ohne Umbau in die Karte [node-red-dashboard-2-energy-flow](https://github.com/Zephalon/node-red-dashboard-2-energy-flow), siehe Beispiel *energie-karte*.
+- **`solar`, `battery` and `grid` are never mixed.** The portal lags behind Modbus, in changing sun `house` would be off by thousands of watts. If Modbus does not deliver `solar`, all three come from the last report to the portal (`portalUpdated`), while `updated` stays the time of the Modbus reading. If that report is incomplete or older than 5 minutes, `battery` and `grid` come over Modbus, and `solar` and `house` are `null`.
+- `solar`, `battery`, `grid` and `house` are `null` as long as they are unknown.
+- A message to the input returns the last values once more, without a new request.
+- If nobody answers, the node sends nothing and reports the outage once to *Catch* nodes.
+- The values fit the card [node-red-dashboard-2-energy-flow](https://github.com/Zephalon/node-red-dashboard-2-energy-flow) as they are, see the example *energy-card*.
 
-## Gut zu wissen
+The examples are in the Node-RED menu under *Import → Examples*.
 
-- **Der Speicher verträgt nur wenige Verbindungen** und schließt beendete auf seiner Seite nicht. Andere Modbus-Abfragen am besten auf diese Node umstellen.
-- **Balkonkraftwerke misst der Speicher nicht.** Sie fehlen in `solar`, und `house` fällt zu klein aus, an sonnigen Tagen bis auf 0. Wer ihre Leistung kennt, etwa über eine Messsteckdose, addiert sie im Flow zu `solar` und berechnet `house` neu (`solar` + `battery` + `grid`), weil `house` nie unter 0 fällt. Die Energie-Karte rechnet den Hausverbrauch selbst, dort genügt `solar`.
-- **Die Schnittstelle des Portals ist inoffiziell** und kann sich jederzeit ändern. Nach einer abgelehnten Anmeldung wartet die Node eine Stunde, damit das Konto nicht gesperrt wird.
-- **Die erweiterten Werte sind ungeprüft:** Sie folgen der Anleitung von SAX, liefen aber noch an keinem Speicher mit neuer Firmware. Die übrigen Modbus-Werte sind an einem echten Speicher getestet.
+## Good to know
 
-## Entwicklung
+- **The battery copes with only a few connections** and does not close finished ones on its side. It is best to move other Modbus requests to this node.
+- **The battery does not measure balcony solar.** It is missing in `solar`, and `house` turns out too low, down to 0 on sunny days. If you know its power, for example from a metering plug, add it to `solar` in the flow and calculate `house` again (`solar` + `battery` + `grid`), because `house` never drops below 0. The energy card calculates the consumption itself, there `solar` is enough.
+- **The interface of the portal is unofficial** and can change at any time. After a refused login the node waits an hour, so that the account does not get locked.
+- **The extended values are untested:** They follow the manual by SAX, but have not run on a battery with new firmware yet. The other Modbus values are tested on a real battery.
+
+## Development
 
 ```bash
 npm test
 ```
 
-Die Tests laufen gegen einen simulierten Speicher und ein simuliertes Portal (`test/simulation.js`). Es gibt keine Abhängigkeiten und keinen Build.
+The tests run against a simulated battery and a simulated portal (`test/simulation.js`). There are no dependencies and no build. To try a local version, run `npm pack` and upload the `.tgz` under *Manage palette → Install*.
 
-## Lizenz
+## License
 
 [MIT](LICENSE)

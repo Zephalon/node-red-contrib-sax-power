@@ -1,8 +1,7 @@
 {
-  "name": "node-red-contrib-sax-power",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Messwerte von SAX-Power-Speichern in Node-RED: per Modbus im Heimnetz, auf Wunsch ergänzt aus dem Webportal",
+  "name": "@zephalon/node-red-sax-power",
+  "version": "1.0.0",
+  "description": "Readings of SAX Power battery storage systems in Node-RED: over Modbus in the home network, optionally completed from the web portal",
   "keywords": [
     "node-red",
     "sax",

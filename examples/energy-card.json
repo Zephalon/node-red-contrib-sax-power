@@ -2,9 +2,9 @@
   {
     "id": "5a0000000000c000",
     "type": "tab",
-    "label": "SAX Power mit Energie-Karte",
+    "label": "SAX Power with energy card",
     "disabled": false,
-    "info": "Braucht @flowfuse/node-red-dashboard und node-red-dashboard-2-energy-flow. In der Node SAX Power den Speicher eintragen, dann Deploy."
+    "info": "Needs @flowfuse/node-red-dashboard and node-red-dashboard-2-energy-flow. Add your battery in the SAX Power node, then deploy."
   },
   {
     "id": "5a0000000000b001",
@@ -48,7 +48,7 @@
   {
     "id": "5a0000000000c002",
     "type": "ui-group",
-    "name": "Energie jetzt",
+    "name": "Energy now",
     "page": "5a0000000000c003",
     "width": 12,
     "height": 1,
@@ -62,9 +62,9 @@
   {
     "id": "5a0000000000c003",
     "type": "ui-page",
-    "name": "Energie",
+    "name": "Energy",
     "ui": "5a0000000000c004",
-    "path": "/energie",
+    "path": "/energy",
     "icon": "flash",
     "layout": "grid",
     "theme": "5a0000000000c005",

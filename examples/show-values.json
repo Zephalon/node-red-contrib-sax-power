@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "SAX Power",
     "disabled": false,
-    "info": "In der Node SAX Power den Speicher eintragen, dann Deploy."
+    "info": "Add your battery in the SAX Power node, then deploy."
   },
   {
     "id": "5a0000000000b001",
@@ -33,7 +33,7 @@
     "id": "5a0000000000a002",
     "type": "debug",
     "z": "5a0000000000a000",
-    "name": "Werte",
+    "name": "Values",
     "active": true,
     "tosidebar": true,
     "complete": "payload",

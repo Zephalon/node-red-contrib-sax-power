@@ -90,29 +90,29 @@
 </script>
 
 <script type="text/html" data-help-name="sax-power">
-  <p>Liest einen Speicher von SAX Power und sendet die Werte im eingestellten Abstand. Die Node liest nur und verstellt nichts.</p>
-  <h3>Eingang</h3>
-  <p>Jede Nachricht liefert sofort die letzten Werte noch einmal, ohne den Speicher neu abzufragen.</p>
-  <h3>Ausgang</h3>
-  <p><code>msg.payload</code> ist ein Objekt. Leistungen in W, positiv = Fluss ins Haus.</p>
+  <p>Reads a battery from SAX Power and sends the values at the interval you set. The node only reads and changes nothing.</p>
+  <h3>Input</h3>
+  <p>Every message returns the last values once more at once, without asking the battery again.</p>
+  <h3>Output</h3>
+  <p><code>msg.payload</code> is an object. Power in W, positive = into the house.</p>
   <dl class="message-properties">
-    <dt>soc <span class="property-type">number</span></dt><dd>Ladezustand in %</dd>
-    <dt>battery <span class="property-type">number</span></dt><dd>positiv: entlädt, negativ: lädt</dd>
-    <dt>grid <span class="property-type">number</span></dt><dd>positiv: Bezug, negativ: Einspeisung</dd>
-    <dt>solar <span class="property-type">number | null</span></dt><dd>Erzeugung, <code>null</code> = unbekannt</dd>
-    <dt>house <span class="property-type">number | null</span></dt><dd>Verbrauch, Summe der drei Leistungen</dd>
-    <dt>status <span class="property-type">string</span></dt><dd>Aus, Ein, Verbunden oder Standby, als Zahl in <code>statusCode</code></dd>
-    <dt>errors <span class="property-type">array</span></dt><dd>Fehlertexte, leer = alles in Ordnung</dd>
-    <dt>cycles <span class="property-type">number</span></dt><dd>Ladezyklen, nur aus dem Portal</dd>
-    <dt>updated <span class="property-type">string</span></dt><dd>Zeit der Messung (ISO 8601)</dd>
-    <dt>sources <span class="property-type">object</span></dt><dd>Herkunft der Messwerte: <code>Modbus</code> oder <code>Portal</code></dd>
+    <dt>soc <span class="property-type">number</span></dt><dd>state of charge in %</dd>
+    <dt>battery <span class="property-type">number | null</span></dt><dd>positive: discharging, negative: charging</dd>
+    <dt>grid <span class="property-type">number | null</span></dt><dd>positive: import, negative: export</dd>
+    <dt>solar <span class="property-type">number | null</span></dt><dd>production, <code>null</code> = unknown</dd>
+    <dt>house <span class="property-type">number | null</span></dt><dd>consumption, sum of the three powers</dd>
+    <dt>status <span class="property-type">string</span></dt><dd><code>Aus</code> (off), <code>Ein</code> (on), <code>Verbunden</code> (connected) or <code>Standby</code>, as a number in <code>statusCode</code></dd>
+    <dt>errors <span class="property-type">array</span></dt><dd>error texts in German, empty = everything is fine</dd>
+    <dt>cycles <span class="property-type">number</span></dt><dd>charge cycles, only from the portal</dd>
+    <dt>updated <span class="property-type">string</span></dt><dd>time of the reading (ISO 8601)</dd>
+    <dt>sources <span class="property-type">object</span></dt><dd>source of the readings: <code>Modbus</code> or <code>Portal</code></dd>
   </dl>
-  <p>Solar, Akku und Netz stammen immer aus derselben Quelle. Liefert Modbus keine Solarleistung, kommen alle drei aus dem Portal, sofern dessen letzte Meldung höchstens 5 Minuten alt ist.</p>
-  <p>Mit der Einstellung „Erweitert“ kommen unter anderem Temperatur, Phasen und Netzfrequenz dazu.</p>
-  <p>Antwortet der Speicher nicht und fehlt auch das Portal, sendet die Node nichts und meldet einmal einen Fehler, den eine Catch-Node abfangen kann.</p>
+  <p>Solar, battery and grid always come from the same source. If Modbus delivers no solar power, all three come from the portal, provided its last report is no older than 5 minutes.</p>
+  <p>The setting <em>Erweitert</em> (extended) adds temperature, phases, grid frequency and more.</p>
+  <p>If the battery does not answer and there is no portal either, the node sends nothing and reports an error once, which a Catch node can handle.</p>
 </script>
 
 <script type="text/html" data-help-name="sax-power-battery">
-  <p>Ein Speicher von SAX Power. Alle Nodes, die ihn nutzen, teilen sich eine Verbindung.</p>
-  <p>Zugangsdaten und Seriennummer speichert Node-RED verschlüsselt, sie sind nicht Teil eines Exports.</p>
+  <p>A battery from SAX Power. All nodes that use it share one connection.</p>
+  <p>Node-RED stores the login and the serial number encrypted, they are not part of an export.</p>
 </script>
